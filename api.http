@@ -1,0 +1,47 @@
+# Accounts API — example requests
+# Use with the VS Code "REST Client" or JetBrains HTTP Client.
+
+@baseUrl = http://localhost:3000
+@accountsUrl = {{baseUrl}}/api/v1/accounts
+
+### Health check
+GET {{baseUrl}}/health
+
+### Create an account
+# @name createAccount
+POST {{accountsUrl}}
+Content-Type: application/json
+
+{
+  "name": "Ada Lovelace",
+  "email": "ada1@example.com",
+  "phone": "+15551234567",
+  "status": "active"
+}
+
+# The requests below reuse the id from the "Create an account" response, so run
+# that request first. The `.body.$.data.id` JSONPath form works in both the
+# JetBrains HTTP Client and the VS Code REST Client.
+
+### List accounts (pagination, filter, search)
+GET {{accountsUrl}}?page=1&limit=20&sort=-createdAt
+
+### List with a status filter
+GET {{accountsUrl}}?status=active
+
+### Search by name or email
+GET {{accountsUrl}}?search=ada
+
+### Get a single account
+GET {{accountsUrl}}/{{createAccount.response.body.data.id}}
+
+### Update an account (partial)
+PATCH {{accountsUrl}}/{{createAccount.response.body.data.id}}
+Content-Type: application/json
+
+{
+  "status": "inactive"
+}
+
+### Delete an account
+DELETE {{accountsUrl}}/{{createAccount.response.body.data.id}}
